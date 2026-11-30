@@ -396,7 +396,53 @@ app.post('/applications', async (req, res) => {
     });
   }
 });
+app.post('/applications/:id/status', async (req, res) => {
+  try {
+    const username = req.session?.username;
+    if (!username) {
+      return res.status(401).json({
+        error: 'You must be logged in'
+      });
+    }
 
+    const { status } = req.body;
+    const { id } = req.params;
+
+    const validStatuses = [
+      'Saved', 'Applied', 'Interviewing', 'Offer', 'Rejected'
+    ];
+
+    if (!/^[1-9]\d*$/.test(id) || !validStatuses.includes(status)) {
+      return res.status(400).json({
+        error: 'Invalid application ID or status'
+      });
+    }
+
+    const result = await db.query(
+      `UPDATE applications
+       SET status = $1
+       WHERE id = $2 AND user_id = $3
+       RETURNING id`,
+      [status, id, username]
+    );
+
+    if (result.length === 0) {
+      return res.status(404).json({
+        error: 'Application not found'
+      });
+    }
+
+    res.json({
+      message: 'Application status updated successfully'
+    });
+
+  } catch (error) {
+    console.error('Error updating application status:', error);
+    res.status(500).json({
+      error: 'Failed to update application status'
+    });
+  }
+});
 
 // home page/ dashboard. will need to change the names maybe but basic for rn
 
