@@ -57,32 +57,48 @@
 
       </form>
 
-      <!-- upcoming deadlines -->
+      <!-- upcoming deadlines and interviews -->
       <ul class="deadline-list">
         {{#each tasks}}
           <li class="deadline-item">
 
             <div class="deadline-info">
               <strong>{{this.title}}</strong>
-              <p>{{this.dueDate}} — {{this.daysLeft}} days left</p>
+
+              {{#if this.isInterview}}
+                <p>{{this.dueDate}} — {{this.interviewTime}}</p>
+                <p>{{this.daysLeft}} days left</p>
+              {{else}}
+                <p>{{this.dueDate}} — {{this.daysLeft}} days left</p>
+              {{/if}}
             </div>
 
-            <!-- deadline actions -->
+            <!-- deadline and interview actions -->
             <div class="deadline-actions">
 
-              <form action="/deadlines/{{this.id}}/complete" method="POST">
-                <button type="submit">Complete</button>
-              </form>
+              {{#if this.isInterview}}
 
-              <form action="/deadlines/{{this.id}}/delete" method="POST">
-                <button type="submit">Delete</button>
-              </form>
+                <a href="/calendar" class="btn btn-sm btn-outline-primary">
+                  Calendar
+                </a>
+
+              {{else}}
+
+                <form action="/deadlines/{{this.id}}/complete" method="POST">
+                  <button type="submit">Complete</button>
+                </form>
+
+                <form action="/deadlines/{{this.id}}/delete" method="POST">
+                  <button type="submit">Delete</button>
+                </form>
+
+              {{/if}}
 
             </div>
 
           </li>
         {{else}}
-           <li>No upcoming tasks.</li>
+          <li>No upcoming tasks.</li>
         {{/each}}
       </ul>
 
