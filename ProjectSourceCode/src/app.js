@@ -444,6 +444,119 @@ app.post('/applications/:id/status', async (req, res) => {
   }
 });
 
+ // add a new deadline
+app.post('/deadlines/add', async (req, res) => {
+  try {
+    // logged-in user
+    const username = req.session?.username;
+
+    if (!username) {
+      return res.redirect('/login');
+    }
+
+    // deadline information from form
+    const { title, deadline_date } = req.body;
+
+    // validate input
+    if (
+      typeof title !== 'string' ||
+      !title.trim() ||
+      title.trim().length > 200 ||
+      typeof deadline_date !== 'string' ||
+      !/^\d{4}-\d{2}-\d{2}$/.test(deadline_date) ||
+      Number.isNaN(Date.parse(deadline_date)) ||
+      new Date(deadline_date).toISOString().slice(0, 10) !== deadline_date
+    ) {
+      return res.status(400).send('Invalid deadline information');
+    }
+
+    // insert deadline into db
+    await db.none(
+      `INSERT INTO deadlines (user_id, title, deadline_date)
+       VALUES ($1, $2, $3)`,
+      [username, title.trim(), deadline_date]
+    );
+
+    // return to dashboard
+    res.redirect('/home');
+
+  } catch (error) {
+    console.error('Add Deadline Error:', error);
+    res.status(500).send('Error adding deadline');
+  }
+});
+
+
+ // mark deadline complete
+app.post('/deadlines/:id/complete', async (req, res) => {
+  try {
+    // logged-in user
+    const username = req.session?.username;
+
+    if (!username) {
+      return res.redirect('/login');
+    }
+
+    // deadline ID
+    const deadlineId = Number(req.params.id);
+
+    if (!Number.isSafeInteger(deadlineId) || deadlineId <= 0) {
+      return res.status(400).send('Invalid deadline ID');
+    }
+
+    // update deadline in database
+    await db.none(
+      `UPDATE deadlines
+       SET completed = TRUE
+       WHERE id = $1 AND user_id = $2`,
+      [deadlineId, username]
+    );
+
+    // return to dashboard
+    res.redirect('/home');
+
+  } catch (error) {
+    console.error('Complete Deadline Error:', error);
+    res.status(500).send('Error completing deadline');
+  }
+});
+
+
+ // delete  deadline
+app.post('/deadlines/:id/delete', async (req, res) => {
+  try {
+    // logged-in user
+    const username = req.session?.username;
+
+    if (!username) {
+      return res.redirect('/login');
+    }
+
+    // deadline ID
+    const deadlineId = Number(req.params.id);
+
+    if (!Number.isSafeInteger(deadlineId) || deadlineId <= 0) {
+      return res.status(400).send('Invalid deadline ID');
+    }
+
+    // delete deadline from database
+    await db.none(
+      `DELETE FROM deadlines
+       WHERE id = $1 AND user_id = $2`,
+      [deadlineId, username]
+    );
+
+    // return to dashboard
+    res.redirect('/home');
+
+  } catch (error) {
+    console.error('Delete Deadline Error:', error);
+    res.status(500).send('Error deleting deadline');
+  }
+});
+
+
+
 // home page/ dashboard. will need to change the names maybe but basic for rn
 
 
@@ -505,20 +618,48 @@ app.get('/home', async (req, res) => {
 
     
 
-    // upcoming tasks
-    const tasks = await db.query(
-      `SELECT id,
-              title,
-              TO_CHAR(deadline_date, 'Mon DD, YYYY') AS "dueDate",
-              (deadline_date - CURRENT_DATE) AS "daysLeft"
-       FROM deadlines
-       WHERE user_id = $1
-         AND completed = FALSE
-         AND deadline_date >= CURRENT_DATE
-       ORDER BY deadline_date ASC
-       LIMIT 10`,
-      [username]
-    );
+
+// upcoming tasks (deadlines and interviews)
+const tasks = await db.query(
+  `SELECT id,
+          title,
+          TO_CHAR(deadline_date, 'Mon DD, YYYY') AS "dueDate",
+          (deadline_date - CURRENT_DATE) AS "daysLeft",
+          deadline_date AS "sortDate",
+          NULL::TIME AS "sortTime",
+          NULL::TEXT AS "interviewTime",
+          FALSE AS "isInterview"
+   FROM deadlines
+   WHERE user_id = $1
+     AND completed = FALSE
+     AND deadline_date >= CURRENT_DATE
+
+   UNION ALL
+
+   SELECT interview.id,
+          CONCAT(
+            'Interview: ',
+            COALESCE(internship.company, 'Unknown Company'),
+            ' - ',
+            COALESCE(internship.title, 'Internship')
+          ) AS title,
+          TO_CHAR(interview.interview_date, 'Mon DD, YYYY') AS "dueDate",
+          (interview.interview_date - CURRENT_DATE) AS "daysLeft",
+          interview.interview_date AS "sortDate",
+          interview.interview_time AS "sortTime",
+          TO_CHAR(interview.interview_time, 'HH12:MI AM') AS "interviewTime",
+          TRUE AS "isInterview"
+   FROM interviews AS interview
+   LEFT JOIN internships AS internship
+     ON internship.id = interview.internship_id
+   WHERE interview.user_id = $1
+     AND interview.interview_date >= CURRENT_DATE
+
+   ORDER BY "sortDate" ASC, "sortTime" ASC
+   LIMIT 10`,
+  [username]
+);
+
 
     // status categories
     const applicationStatuses = [
