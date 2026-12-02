@@ -18,6 +18,17 @@ async function startServer() {
       ADD COLUMN IF NOT EXISTS role VARCHAR(100),
       ADD COLUMN IF NOT EXISTS location VARCHAR(100);
     `);
+    // Create deadlines table if it doesn't already exist
+await db.none(`
+  CREATE TABLE IF NOT EXISTS deadlines (
+    id SERIAL PRIMARY KEY,
+    user_id VARCHAR(50) NOT NULL REFERENCES users(username),
+    internship_id INT REFERENCES internships(id),
+    title VARCHAR(200) NOT NULL,
+    deadline_date DATE NOT NULL,
+    completed BOOLEAN NOT NULL DEFAULT FALSE
+  );
+`);
 
     console.log('Database migration completed');
 
