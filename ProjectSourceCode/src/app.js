@@ -17,6 +17,7 @@ const validateRegistration = require('./validateRegistration');
 
 // Initialize Express
 const app = express();
+app.set('trust proxy', 1);
 
 // Configure Handlebars
 app.engine('hbs', engine({
