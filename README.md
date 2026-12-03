@@ -63,7 +63,7 @@ Users will be able to:
 
 ---
 
-## User-Centered Design Process(Documentation in Progress)
+## User-Centered Design Process
 
 ### Step 1: Application Idea
 
@@ -282,14 +282,6 @@ Allows existing users to securely log into their account.
 
 Allows new users to create an InternshipTrackr account.
 
-### Page / Feature 4
-
-Brief description.
-
-### Page / Feature 5
-
-Brief description.
-
 ---
 
 ## API / Server Routes
@@ -321,20 +313,6 @@ how user sessions are created and maintained.
 ### Protected Routes
 
 List pages or endpoints that require the user to be logged in.
-
----
-
-## External APIs
-
-### API Name
-
-Purpose:
-
-Endpoint(s) used:
-
-Data retrieved:
-
-How the data is used in the application:
 
 ---
 
@@ -416,51 +394,12 @@ Example:
 npm test
 ```
 
-### Tests
-
-- Authentication tests
-- Route tests
-- Database tests
-- API tests
-
----
-
-## Milestones
-
-### Milestone 1
-
-- Task
-- Task
-- Task
-
-### Milestone 2
-
-- Task
-- Task
-- Task
-
-### Milestone 3
-
-- Task
-- Task
-- Task
-
----
-
-## Team Responsibilities
-
-| Team Member | Responsibilities |
-|---|---|
-| Member 1 | |
-| Member 2 | |
-| Member 3 | |
-| Member 4 | |
 
 ---
 
 ## Git / GitHub Workflow
 
-### Branches
+### Main
 
 Example:
 
@@ -500,34 +439,6 @@ git push origin feature/example
 
 ---
 
-## Future Improvements(Documentation in Progress)
-
-- Improvement 1
-- Improvement 2
-- Improvement 3
-
----
-
-## Screenshots(Documentation in Progress)
-
-### Home Page
-
-Add screenshot here.
-
-### Login Page
-
-Add screenshot here.
-
-### Registration Page
-
-Add screenshot here.
-
-### Other Pages
-
-Add screenshots here.
-
----
-
 ## Demo
 
 Demo URL:
@@ -548,7 +459,7 @@ Demo video:
 
 - Course resources
 - API documentation
-- Libraries used
+- Libraries 
 - Other references
 
 ---
