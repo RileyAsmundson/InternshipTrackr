@@ -63,39 +63,6 @@ Users will be able to:
 
 ---
 
-## User-Centered Design Process
-
-### Step 1: Application Idea
-
-initial application idea description. 
-
-### Step 2: Initial Design
-
-Team's first version of the solution.
-
-### Step 3: User Interviews
-
-Brief description of the following:
-- Who was interviewed
-- What questions were asked
-- Important feedback received
-
-### Step 4: Evaluation of Initial Design
-
-What we learned as a team from the interviews. 
-
-### Step 5: Redesigned Solution
-
-Changes made based on user feedback.
-
-### Step 6: Final User Feedback
-
-Feedback received after presenting the redesigned application.
-
----
-
-## Features
-
 ### Required Features
 
 - [ ] Login page
@@ -142,54 +109,84 @@ Feedback received after presenting the redesigned application.
 - Git
 - GitHub
 
-### Additional Libraries / APIs
-
-- Add libraries here
-- Add external APIs here
-
 ---
 
 ## Project Structure
 
 ```text
-<ProjectRepository>/
+InternshipTrackr/
+├── .gitignore
+├── README.md
 ├── TeamMeetingLogs/
+│   ├── introduction_meeting.txt
+│   ├── 10-26 Meeting Minutes.txt
+│   ├── 11-9 Meeting Notes.txt
+│   └── 11-16 Meeting Minutes.txt
 ├── MilestoneSubmissions/
+│   ├── Lab 8 Work/
+│   │   ├── 011-4 - Lab 8  Work.txt
+│   │   ├── Lab 8 Extra Credit.txt
+│   │   └── Lab 8 Img/
+│   │       ├── Use_Case_Diagram.png
+│   │       └── Wireframes.png
+│   ├── Release Notes/
+│   │   ├── 11-2 Release Notes.txt
+│   │   ├── 11-9 Release Notes
+│   │   └── 11-16 release notes
+│   └── uat-plan.md
 ├── ProjectSourceCode/
-│   ├── docker-compose.yaml
 │   ├── .gitignore
+│   ├── .env.test.example
+│   ├── docker-compose.yaml
+│   ├── docker-compose.test.yaml
 │   ├── package.json
+│   ├── package-lock.json
+│   ├── init_data/
+│   │   ├── create.sql
+│   │   └── insert.sql
 │   ├── src/
-│   │   ├── views/
-│   │   │   ├── pages/
-│   │   │   │   ├── home.hbs
-│   │   │   │   ├── login.hbs
-│   │   │   │   └── register.hbs
-│   │   │   ├── partials/
-│   │   │   │   ├── header.hbs
-│   │   │   │   └── footer.hbs
-│   │   │   └── layouts/
-│   │   │       └── main.hbs
+│   │   ├── index.js
+│   │   ├── app.js
+│   │   ├── db.js
+│   │   ├── auth.js
+│   │   ├── validateRegistration.js
 │   │   ├── resources/
 │   │   │   ├── css/
 │   │   │   │   └── style.css
 │   │   │   ├── js/
 │   │   │   │   └── script.js
 │   │   │   └── img/
-│   │   ├── init_data/
-│   │   │   ├── create.sql
-│   │   │   └── insert.sql
-│   │   └── index.js
+│   │   │       └── temp
+│   │   └── views/
+│   │       ├── layouts/
+│   │       │   └── main.hbs
+│   │       ├── pages/
+│   │       │   ├── home.hbs
+│   │       │   ├── login.hbs
+│   │       │   ├── register.hbs
+│   │       │   ├── browse.hbs
+│   │       │   ├── tracker.hbs
+│   │       │   └── calendar.hbs
+│   │       └── partials/
+│   │           ├── header.hbs
+│   │           ├── nav.hbs
+│   │           └── footer.hbs
 │   └── test/
-│       └── server.spec.js
-└── README.md
+│       ├── README.md
+│       ├── server.spec.js
+│       └── validation.spec.js
 ```
+
+- `TeamMeetingLogs/`: Team meeting notes and minutes.
+- `MilestoneSubmissions/`: Lab deliverables, wireframes, release notes, and the user acceptance testing plan.
+- `ProjectSourceCode/`: Application code, dependencies, and Docker configurations.
+- `init_data/`: SQL scripts for database initialization.
+- `src/`: Server code, authentication, validation, templates, and static resources.
+- `test/`: Automated tests and testing instructions.
 
 ---
 
 ## Database Design
-
-Database structure description.
 
 ### Tables
 
@@ -262,25 +259,21 @@ Database structure description.
 | internships | one-to-many  | interviews       | interviews.internship_id           |
 | internships | many-to-many | internship_tags  | internship_to_tag (join table)     |
 
-### ER Diagram
-
-Add the ER diagram here when available.
-
 ---
 
-## Application Pages(Documentation in Progress)
+## Application Pages
 
 ### Home Page
 
-General introduction to InternshipTrackr and access to important application features.
+Displays the logged-in user's dashboard, including application totals, interview and offer counts, application status summaries, and upcoming deadlines. Navigation provides access to other application features.
 
 ### Login Page
 
-Allows existing users to securely log into their account.
+Allows existing users to log in using their email and password. Successful login creates a session and redirects to the home page. Invalid credentials display an error message.
 
 ### Registration Page
 
-Allows new users to create an InternshipTrackr account.
+Allows new users to create an account by entering their first name, last name, email, and password. The application validates the information, hashes the password, and saves the account in PostgreSQL. Successful registration redirects to the login page, while duplicate accounts display an error message.
 
 ---
 
@@ -296,23 +289,22 @@ Allows new users to create an InternshipTrackr account.
 | GET | `/logout` | Log user out |
 | GET | `/example` | Example route |
 
-Add or remove routes as the application develops.
-
 ---
 
 ## Authentication and Security
 
 ### Password Hashing(Documentation in Progress)
 
-how passwords are hashed before being stored.
+During registration, passwords are hashed using `bcryptjs` with a salt factor of 10 before being stored in PostgreSQL. Bcrypt automatically generates a salt for each password. The database stores the resulting hash rather than the plaintext password.
+During login, `bcrypt.compare()` checks the submitted password against the stored hash. Invalid credentials are rejected.
 
 ### Sessions
 
-how user sessions are created and maintained.
+The application uses `express-session` to maintain login sessions. After successful authentication, it regenerates the session, stores the user's username in `req.session.username`, and saves the session before redirecting to `/home`.
+The browser receives a session cookie named `internshiptrackr.sid`. The cookie has a one-hour maximum age, uses `httpOnly` and `sameSite: 'lax'`, and requires HTTPS when `NODE_ENV` is `production`. The session-signing secret is supplied through the `SESSION_SECRET` environment variable.
+Logging out destroys the server-side session and clears the session cookie. The navigation uses `isLoggedIn` to display the appropriate login or logout options.
+Sessions currently use the default in-memory store. Restarting the server clears active sessions. A persistent session store is needed for reliable production session management.
 
-### Protected Routes
-
-List pages or endpoints that require the user to be logged in.
 
 ---
 
@@ -384,30 +376,7 @@ docker compose down
 
 ---
 
-## Testing
-
-Describe how the project is tested.
-
-Example:
-
-```bash
-npm test
-```
-
-
----
-
 ## Git / GitHub Workflow
-
-### Main
-
-Example:
-
-```text
-main
-development
-feature/<feature-name>
-```
 
 ### Workflow
 
@@ -428,40 +397,6 @@ git add .
 git commit -m "Add example feature"
 git push origin feature/example
 ```
-
----
-
-## Known Issues(Documentation in Progress)
-
-- Issue 1
-- Issue 2
-- Issue 3
-
----
-
-## Demo
-
-Demo URL:
-
-```text
-<URL>
-```
-
-Demo video:
-
-```text
-<URL>
-```
-
----
-
-## References
-
-- Course resources
-- API documentation
-- Libraries 
-- Other references
-
 ---
 
 ## Contributors
